@@ -243,37 +243,37 @@ footer kbd,.kbd{font:11px var(--mono);padding:1px 6px;border:1px solid #2a3350;b
 
 <script>
 const JOBS=[
- {id:'credo',company:'Credo Dialogue',title:'Software Engineer',when:'2006 — 2011',where:'Minsk, Belarus',years:5,color:[1,.62,.22],
+ {id:'credo',company:'Credo Dialogue',title:'Software Engineer',when:'2006 — 2011',where:'Minsk, Belarus',years:5,color:[1,.62,.22],ball:[.95,.55,.12],
   sum:'Hardware-optimized rendering of large amounts of data for CAD products.',
   projects:[
    {name:'Rendering Engine',pts:['Designed and implemented parts of the rendering engine: <b>OpenGL / DirectX / GDI</b> implementations.','Integrated the engine into the portfolio of Credo CAD products.']},
    {name:'3D Visualization',pts:['Implemented 3D visualization for <b>Credo Roads</b>, letting users explore designed objects in 3D — including a virtual ride or free flight.']}],
   skills:['C++','Boost','OpenGL/DirectX','Multithreading','SVN']},
- {id:'yandex',company:'Yandex',title:'Senior Software Engineer',when:'Jun 2011 — Nov 2011',where:'Moscow, Russia',years:.5,color:[1,.25,.2],
+ {id:'yandex',company:'Yandex',title:'Senior Software Engineer',when:'Jun 2011 — Nov 2011',where:'Moscow, Russia',years:.5,ball:[.99,.25,.11],color:[1,.25,.2],
   sum:'Infrastructure for image search.',
   projects:[{name:'Image Search',pts:['Implemented a garbage-collector service for the image crawler which <b>reduced storage needs 3×</b>.']}],
   skills:['C++','Search Infra']},
- {id:'microsoft',company:'Microsoft',title:'Senior Software Engineer',when:'2011 — 2016',where:'Bing Maps',years:5,color:[.1,.78,.72],ball:[.88,.89,.92],
+ {id:'microsoft',company:'Microsoft',title:'Senior Software Engineer',when:'2011 — 2016',where:'Bing Maps',years:5,color:[.1,.78,.72],ball:[.45,.45,.45],
   sum:'Local search and map experiences for Bing Maps.',
   projects:[
    {name:'Search Along the Route',pts:['Led the team to implement and launch searching for businesses along your travel route in Bing Maps.','The launch was a huge success — and <b>Google shipped the same feature 3 months later</b>.']},
    {name:'Local Search',pts:['Built and supported data ingestion / normalization / conflation pipelines for local data from multiple sources.','Improved query understanding and relevance for multiple languages and markets: location and address extraction, intent understanding.']}],
   skills:['C++','C#','Data pipelines','Distributed computing','Machine Learning','GeoSpatial']},
- {id:'palantir',company:'Palantir',title:'Senior Software Engineer',when:'2016 — 2017',where:'',years:1,color:[.86,.86,.92],ball:[.13,.14,.17],
+ {id:'palantir',company:'Palantir',title:'Senior Software Engineer',when:'2016 — 2017',where:'',years:1,color:[.86,.86,.92],ball:[.07,.075,.09],
   sum:'Microservice infrastructure, auth and collaborative reporting.',
   projects:[
    {name:'Microservices Control Plane',pts:['Designed and implemented the <b>discovery service and health monitoring</b> system, used by thousands of systems deployed for production clients.']},
    {name:'Auth Service',pts:['SSO experience and authorization controls: designed a typeahead API for user names and group permission control.']},
    {name:'Collaborative Reporting',pts:['Real-time charts and reports; implemented exporting to other formats (PDF, PPT).']}],
   skills:['Go','JavaScript','React','Docker','Java','Microservices','Git']},
- {id:'meta',company:'Meta',title:'Staff Software Engineer',when:'2017 — 2023',where:'Facebook',years:6,color:[.3,.48,1],
+ {id:'meta',company:'Meta',title:'Staff Software Engineer',when:'2017 — 2023',where:'Facebook',years:6,color:[.3,.48,1],ball:[.03,.4,1],
   sum:'Tech lead for local, community and events products used by millions.',
   projects:[
    {name:'Local & Neighborhoods',pts:['<b>Tech lead</b>: built the MVP, found product–market fit and grew it — <b>100K neighborhood communities and 2M MAU</b> in the first 6 months.','Designed the data model plus privacy and integrity systems, enabling launch and scale with proper content moderation and privacy controls.']},
    {name:'Community Messaging',pts:['Built and executed the rollout system that gradually enabled chat for <b>20M groups and 100M DAU</b>.','Set up an experimentation system used by <b>50+ projects and teams</b>.','Designed user chat suggestions, resulting in <b>10K+ chats created daily</b>.']},
    {name:'Facebook Events',pts:['Improved the invite flow (pagination, ranking) and the Events main page, boosting discovery, engagement and attendance.','Operationalized a metric predicting <b>real-life event attendance</b> to prioritize work with real-world impact.']}],
   skills:['PHP','Hack','Mercurial','SQL','Presto','A/B testing','Distributed computing','Data pipelines','GraphQL']},
- {id:'zoox',company:'Zoox',title:'Staff Software Engineer',when:'2023 — now',where:'Austin, TX',years:3,color:[.55,1,.35],
+ {id:'zoox',company:'Zoox',title:'Staff Software Engineer',when:'2023 — now',where:'Austin, TX',years:3,color:[.55,1,.35],ball:[.08,.72,.62],
   sum:'Leading a high-performance simulation platform orchestrating hybrid workloads at scale.',
   projects:[{name:'Simulation Platform',pts:['Ensuring reliability, efficiency and scalability while running <b>millions of simulations</b>.','Implemented robust observability and metrics to monitor and optimize system performance.']}],
   skills:['Ray','Bazel','Python','OpenTelemetry','AWS']}
@@ -367,21 +367,22 @@ void main(){
   vec3 d=normalize(uv.x*cr+uv.y*cu+1.6*cf),o=ro,col=vec3(0),att=vec3(1);
   for(int b=0;b<6;b++){
     if(b>=B)break;
-    float tm=1e9,rf=0.,id=-2.;vec3 n=vec3(0),alb=vec3(0);
-    for(int i=0;i<${N};i++){float t=iS(o,d,S[i]);if(t>0.&&t<tm){tm=t;n=normalize(o+d*t-S[i].xyz);alb=C[i];rf=M[i];id=float(i);}}
+    float tm=1e9,rf=0.,id=-2.;vec3 n=vec3(0),alb=vec3(0);vec4 hs=vec4(0);
+    for(int i=0;i<${N};i++){float t=iS(o,d,S[i]);if(t>0.&&t<tm){tm=t;n=normalize(o+d*t-S[i].xyz);alb=C[i];rf=M[i];id=float(i);hs=S[i];}}
     if(d.y<0.){float t=-o.y/d.y;if(t<tm){tm=t;n=vec3(0,1,0);vec3 p=o+d*t;
       float ch=mod(floor(p.x*.8)+floor(p.z*.8),2.);
       vec2 g=abs(fract(p.xz*.8)-.5);float ln=smoothstep(.49,.5,max(g.x,g.y));
       alb=mix(vec3(.02,.025,.04),vec3(.06,.07,.11),ch)+vec3(.25,.45,.8)*ln*.5;rf=.22;id=-1.;}}
     if(id<-1.5){col+=att*sky(d);break;}
-    if(id>-.5&&id<${N-1}.5){vec2 st=vec2(dot(n,cr),dot(n,cu))/.78*.5+.5;
-      if(dot(n,cf)<-.2&&st.x>0.&&st.x<1.&&st.y>0.&&st.y<1.){vec4 lg=texture2D(LOGO,vec2((id+st.x)/${N-1}.,st.y));alb=mix(alb,lg.rgb,lg.a);rf*=1.-.6*lg.a;}}
+    vec4 lg=vec4(0);if(id>-.5&&id<${N-1}.5){vec3 vz=normalize(ro-hs.xyz),vx=normalize(cross(cu,vz)),vy=cross(vz,vx);vec2 st=vec2(dot(n,vx),dot(n,vy))/.62*.5+.5;
+      if(dot(n,vz)>.2&&st.x>0.&&st.x<1.&&st.y>0.&&st.y<1.){lg=texture2D(LOGO,vec2((id+st.x)/${N-1}.,st.y));alb=mix(alb,lg.rgb,lg.a);rf*=1.-.8*lg.a;}}
     vec3 p=o+d*tm,ld=L-p;float dl=length(ld);ld/=dl;
     float sh=1.,occ=1.;
     for(int i=0;i<${N};i++){sh*=sSh(p+n*2e-3,ld,S[i],dl);
       vec3 di=S[i].xyz-p;float l=length(di);if(l>S[i].w+1e-2)occ*=1.-clamp(dot(n,di/l),0.,1.)*S[i].w*S[i].w/(l*l);}
     float df=max(dot(n,ld),0.),sp=pow(max(dot(n,normalize(ld-d)),0.),80.);
     vec3 c=alb*(vec3(.03,.035,.06)*occ+df*sh*vec3(1.,.93,.82)*1.15)+sp*sh*.8;
+    c=mix(c,lg.rgb*(.72+.45*df*sh)+sp*sh*.5,lg.a);
     if(abs(id-H)<.1)c+=alb*.35+vec3(.04);
     if(id<-.5){float fg=1.-exp(-.004*tm*tm);c=mix(c,sky(d),fg);}
     float fr=clamp(rf+(1.-rf)*.6*pow(1.-max(dot(n,-d),0.),5.),0.,1.);
@@ -409,14 +410,20 @@ const items=[...JOBS.map(j=>({id:j.id,name:j.company.split(' ')[0],sub:j.when.ma
 const C=new Float32Array(N*3),Mt=new Float32Array(N),S=new Float32Array(N*4);
 items.forEach((it,i)=>{C.set(it.color,i*3);Mt[i]=it.m});
 gl.uniform3fv(U.C,C);gl.uniform1fv(U.M,Mt);
-const lc=document.createElement('canvas'),Z=256;lc.width=Z*(N-1);lc.height=Z;const x=lc.getContext('2d');
+const lc=document.createElement('canvas'),Z=512;lc.width=Z*(N-1);lc.height=Z;const x=lc.getContext('2d');
+const rr=(X,Y,W,H,R)=>{x.beginPath();x.roundRect?x.roundRect(X,Y,W,H,R):x.rect(X,Y,W,H)};
 const LOGOS={
- credo(){x.fillStyle='#fff';x.font='800 58px Inter,sans-serif';x.fillText('CREDO',128,132)},
- yandex(){x.fillStyle='#fff';x.font='800 180px Inter,sans-serif';x.fillText('Я',128,140)},
- microsoft(){[['#F25022',0,0],['#7FBA00',1,0],['#00A4EF',0,1],['#FFB900',1,1]].forEach(([c,i,j])=>{x.fillStyle=c;x.fillRect(70+i*60,70+j*60,56,56)})},
- palantir(){x.strokeStyle='#fff';x.lineWidth=17;x.lineCap='round';x.beginPath();x.arc(128,104,44,0,7);x.stroke();x.beginPath();x.moveTo(62,170);x.quadraticCurveTo(128,212,194,170);x.stroke()},
- meta(){x.strokeStyle='#fff';x.lineWidth=20;x.lineJoin='round';x.beginPath();for(let k=0;k<=200;k++){const t=k/200*Math.PI*2,q=1+Math.sin(t)**2;const px=128+92*Math.cos(t)/q,py=128+70*Math.sin(t)*Math.cos(t)/q;k?x.lineTo(px,py):x.moveTo(px,py)}x.closePath();x.stroke()},
- zoox(){x.fillStyle='#0b1f10';x.font='800 92px Inter,sans-serif';x.fillText('zoox',128,132)}};
+ credo(){x.fillStyle='#fff';x.beginPath();x.moveTo(70,430);x.lineTo(442,430);x.lineTo(290,90);x.lineTo(222,90);x.closePath();x.fill();
+   x.globalCompositeOperation='destination-out';[[400,48,22],[300,36,14],[218,26,9],[150,18,6]].forEach(([y,h,w])=>{const k=(y-90)/340;x.beginPath();x.moveTo(256-w/2-k*4,y);x.lineTo(256+w/2+k*4,y);x.lineTo(256+w/2,y-h);x.lineTo(256-w/2,y-h);x.fill()});
+   x.globalCompositeOperation='source-over'},
+ yandex(){x.fillStyle='#fff';x.font='800 360px Inter,sans-serif';x.fillText('Я',256,272)},
+ microsoft(){[['#F25022',0,0],['#7FBA00',1,0],['#00A4EF',0,1],['#FFB900',1,1]].forEach(([c,i,j])=>{x.fillStyle=c;x.fillRect(136+i*124,136+j*124,116,116)})},
+ palantir(){x.strokeStyle='#fff';x.lineWidth=44;x.lineCap='round';x.beginPath();x.arc(256,190,118,0,7);x.stroke();x.beginPath();x.moveTo(90,372);x.quadraticCurveTo(256,472,422,372);x.stroke()},
+ meta(){x.strokeStyle='#fff';x.lineWidth=46;x.lineJoin='round';x.beginPath();for(let k=0;k<=360;k++){const t=k/360*Math.PI*2,q=1+Math.sin(t)**2;const px=256+205*Math.cos(t)/q,py=256-235*Math.sin(t)*Math.cos(t)/q;k?x.lineTo(px,py):x.moveTo(px,py)}x.closePath();x.stroke()},
+ zoox(){x.fillStyle='#fff';rr(86,150,340,200,70);x.fill();rr(150,120,212,40,16);x.fill();
+   x.globalCompositeOperation='destination-out';rr(112,176,128,92,26);x.fill();rr(272,176,128,92,26);x.fill();x.fillRect(252,176,8,150);
+   x.globalCompositeOperation='source-over';x.fillStyle='#0b1220';[150,362].forEach(cx=>{x.beginPath();x.arc(cx,350,44,0,7);x.fill()});
+   x.fillStyle='#fff';[150,362].forEach(cx=>{x.beginPath();x.arc(cx,350,16,0,7);x.fill()})}};
 const tex=gl.createTexture();
 function drawLogos(){x.clearRect(0,0,lc.width,Z);x.textAlign='center';x.textBaseline='middle';
   JOBS.forEach((j,i)=>{x.save();x.translate(i*Z,0);LOGOS[j.id]&&LOGOS[j.id]();x.restore()});
