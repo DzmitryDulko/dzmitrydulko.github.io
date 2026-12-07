@@ -1,0 +1,529 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Dzmitry Dulko — Staff Software Engineer</title>
+<meta name="description" content="Dzmitry Dulko — Staff Software Engineer, tech lead and software architect. Simulation platforms at Zoox, previously Meta, Palantir, Microsoft, Yandex.">
+<meta property="og:title" content="Dzmitry Dulko — Staff Software Engineer">
+<meta property="og:description" content="Highly scalable, reliable and efficient software systems. Started by tracing rays.">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><defs><radialGradient id='g' cx='35%' cy='30%'><stop offset='0' stop-color='%23fff'/><stop offset='.4' stop-color='%238cf'/><stop offset='1' stop-color='%23126'/></radialGradient></defs><circle cx='32' cy='32' r='28' fill='url(%23g)'/></svg>">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;700;800&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#05070d;--bg2:#0b0f1a;--fg:#e8ecf5;--dim:#8a93a8;--line:#1c2335;
+  --accent:#7cc4ff;--accent2:#b18cff;--ok:#7dffb0;
+  --mono:'JetBrains Mono',ui-monospace,Menlo,monospace;--sans:Inter,system-ui,-apple-system,sans-serif;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{background:var(--bg);color:var(--fg);font-family:var(--sans);line-height:1.6;-webkit-font-smoothing:antialiased;overflow-x:hidden}
+a{color:var(--accent);text-decoration:none}
+a:hover{text-decoration:underline}
+::selection{background:var(--accent2);color:#000}
+
+#hero{position:relative;height:100vh;min-height:560px;overflow:hidden;background:radial-gradient(ellipse at 50% 30%,#1a2240,#05070d 70%)}
+#gl{position:absolute;inset:0;width:100%;height:100%;cursor:grab;touch-action:none}
+#gl.drag{cursor:grabbing}
+#gl.hover{cursor:pointer}
+#labels{position:absolute;inset:0;pointer-events:none}
+.lbl{position:absolute;transform:translate(-50%,-100%);font:600 11px var(--mono);letter-spacing:.08em;text-transform:uppercase;color:#fff;padding:3px 8px;border-radius:999px;background:rgba(5,7,13,.55);border:1px solid rgba(255,255,255,.15);backdrop-filter:blur(4px);white-space:nowrap;transition:opacity .2s,border-color .2s}
+.lbl.on{border-color:var(--c);box-shadow:0 0 18px var(--c)}
+.lbl small{opacity:.6;font-weight:400;margin-left:6px}
+
+.intro{text-shadow:0 2px 24px rgba(0,0,0,.7);position:absolute;left:clamp(20px,6vw,90px);bottom:clamp(90px,14vh,150px);max-width:640px;pointer-events:none}
+.intro .hi{font:500 14px var(--mono);color:var(--accent);letter-spacing:.1em}
+.intro h1{font-size:clamp(42px,7vw,88px);font-weight:800;line-height:1;letter-spacing:-.03em;margin:.15em 0 .2em;
+  background:linear-gradient(100deg,#fff 30%,var(--accent) 60%,var(--accent2));-webkit-background-clip:text;background-clip:text;color:transparent;text-shadow:none;filter:drop-shadow(0 4px 24px rgba(0,0,0,.6))}
+.intro .role{font-size:clamp(16px,2vw,21px);color:#cfd6e6}
+.intro .role b{color:#fff}
+.typed{font:400 15px var(--mono);color:var(--dim);margin-top:14px;min-height:1.6em}
+.typed::after{content:'▋';color:var(--accent);animation:blink 1s steps(1) infinite;margin-left:2px}
+@keyframes blink{50%{opacity:0}}
+
+.panel{position:absolute;right:clamp(14px,3vw,36px);top:clamp(14px,3vw,36px);width:250px;padding:14px 16px;border-radius:14px;
+  background:rgba(8,11,20,.6);border:1px solid rgba(255,255,255,.1);backdrop-filter:blur(10px);font:12px var(--mono);color:var(--dim)}
+.panel h4{color:#fff;font-size:11px;letter-spacing:.12em;text-transform:uppercase;margin-bottom:10px;display:flex;justify-content:space-between}
+.panel h4 span{color:var(--ok)}
+.panel label{display:flex;justify-content:space-between;align-items:center;margin:8px 0 4px}
+.panel input[type=range]{width:100%;accent-color:var(--accent)}
+.panel .row{display:flex;gap:6px;margin-top:10px}
+.panel button{flex:1;font:11px var(--mono);color:var(--fg);background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.12);border-radius:8px;padding:6px 4px;cursor:pointer}
+.panel button:hover,.panel button.on{background:rgba(124,196,255,.15);border-color:var(--accent)}
+.panel p{margin-top:10px;font-size:11px;line-height:1.5}
+.panel p em{color:#cfd6e6;font-style:normal}
+.panel .x{cursor:pointer;color:var(--dim)}
+.panel.min>*:not(h4){display:none}
+.hint{position:absolute;left:50%;bottom:22px;transform:translateX(-50%);font:12px var(--mono);color:var(--dim);text-align:center;pointer-events:none}
+.hint i{display:block;margin:8px auto 0;width:1px;height:28px;background:linear-gradient(var(--accent),transparent);animation:drop 1.8s infinite}
+@keyframes drop{0%{transform:scaleY(0);transform-origin:top}50%{transform:scaleY(1);transform-origin:top}51%{transform-origin:bottom}100%{transform:scaleY(0);transform-origin:bottom}}
+
+nav{position:fixed;top:0;left:0;right:0;z-index:20;display:flex;justify-content:space-between;align-items:center;padding:12px clamp(20px,6vw,90px);
+  background:rgba(5,7,13,.75);backdrop-filter:blur(12px);border-bottom:1px solid var(--line);transform:translateY(-100%);transition:transform .3s}
+nav.show{transform:none}
+nav .me{font-weight:700}
+nav .links a{color:var(--dim);margin-left:22px;font-size:14px}
+nav .links a:hover{color:#fff;text-decoration:none}
+
+section{padding:110px clamp(20px,6vw,90px);max-width:1200px;margin:0 auto}
+.kicker{font:600 12px var(--mono);color:var(--accent);letter-spacing:.15em;text-transform:uppercase}
+h2{font-size:clamp(30px,4vw,46px);letter-spacing:-.02em;margin:.2em 0 .6em;line-height:1.1}
+.lead{font-size:19px;color:#cfd6e6;max-width:760px}
+.lead b{color:#fff}
+
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-top:50px}
+@media(max-width:700px){.stats{grid-template-columns:repeat(2,1fr)}}
+.stat{padding:22px;border-radius:16px;background:linear-gradient(160deg,#0e1424,#080b14);border:1px solid var(--line);position:relative;overflow:hidden}
+.stat::before{content:'';position:absolute;inset:-1px;background:radial-gradient(300px circle at var(--mx,50%) var(--my,50%),rgba(124,196,255,.18),transparent 40%);opacity:0;transition:opacity .3s}
+.stat:hover::before{opacity:1}
+.stat .n{font-size:38px;font-weight:800;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+.stat .d{color:var(--dim);font-size:13.5px;line-height:1.4}
+
+.filters{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0 40px;align-items:center}
+.filters .t{font:12px var(--mono);color:var(--dim);margin-right:6px}
+.chip{font:12px var(--mono);padding:5px 11px;border-radius:999px;border:1px solid var(--line);background:#0a0e18;color:#cfd6e6;cursor:pointer;transition:.15s}
+.chip:hover{border-color:var(--accent);color:#fff}
+.chip.on{background:var(--accent);color:#000;border-color:var(--accent)}
+.chip.hit{border-color:var(--accent);color:var(--accent)}
+#clear{display:none}
+
+.timeline{position:relative;padding-left:46px}
+.timeline .rail{position:absolute;left:14px;top:6px;bottom:6px;width:2px;background:var(--line);border-radius:2px}
+.timeline .rail i{position:absolute;left:0;top:0;width:100%;height:var(--p,0%);background:linear-gradient(var(--accent),var(--accent2));border-radius:2px;box-shadow:0 0 12px var(--accent)}
+.job{position:relative;margin-bottom:22px;padding:24px 26px;border-radius:18px;background:var(--bg2);border:1px solid var(--line);cursor:pointer;
+  transition:transform .25s,border-color .25s,opacity .3s,filter .3s;opacity:0;transform:translateY(24px)}
+.job.in{opacity:1;transform:none}
+.job:hover{border-color:color-mix(in srgb,var(--c) 60%,transparent)}
+.job.dim{opacity:.22;filter:grayscale(1)}
+.job::before{content:'';position:absolute;left:-41px;top:30px;width:14px;height:14px;border-radius:50%;background:var(--bg);border:2px solid var(--c);box-shadow:0 0 0 4px var(--bg),0 0 16px var(--c)}
+.job .top{display:flex;flex-wrap:wrap;justify-content:space-between;gap:6px 20px;align-items:baseline}
+.job h3{font-size:22px;letter-spacing:-.01em}
+.job h3 span{color:var(--c)}
+.job .when{font:13px var(--mono);color:var(--dim)}
+.job .sum{color:#cfd6e6;margin-top:6px}
+.job .more{display:grid;grid-template-rows:0fr;transition:grid-template-rows .4s}
+.job.open .more{grid-template-rows:1fr}
+.job .more>div{overflow:hidden}
+.proj{margin-top:18px}
+.proj h5{font-size:15px;color:#fff;margin-bottom:6px}
+.proj li{list-style:none;position:relative;padding-left:18px;color:#b8c0d2;font-size:15px;margin:4px 0}
+.proj li::before{content:'▹';position:absolute;left:0;color:var(--c)}
+.proj li b{color:#fff;font-weight:600}
+.job .chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:14px}
+.job .chips .chip{font-size:11px;padding:3px 9px}
+.job .tog{font:12px var(--mono);color:var(--dim);margin-top:12px}
+.job.open .tog .a{display:inline-block;transform:rotate(90deg)}
+.job .tog .a{display:inline-block;transition:transform .3s}
+
+.thesis{margin-top:30px;display:grid;grid-template-columns:1.2fr 1fr;gap:30px;align-items:center;padding:34px;border-radius:22px;border:1px solid var(--line);
+  background:radial-gradient(circle at 90% 10%,rgba(177,140,255,.16),transparent 50%),var(--bg2)}
+.thesis pre{font:12.5px/1.55 var(--mono);color:#b8c0d2;background:#05070d;border:1px solid var(--line);border-radius:12px;padding:18px;overflow:auto}
+.thesis pre .k{color:var(--accent2)}.thesis pre .f{color:var(--accent)}.thesis pre .c{color:#56607a}
+@media(max-width:800px){.thesis{grid-template-columns:1fr}.panel{display:none}.intro{bottom:110px}}
+
+.contact{text-align:center;padding-bottom:70px}
+.contact .big{display:inline-block;margin-top:16px;font-size:clamp(20px,3vw,30px);font-weight:700;padding:14px 26px;border-radius:14px;border:1px solid var(--line);background:var(--bg2);color:#fff;transition:.2s}
+.contact .big:hover{border-color:var(--accent);box-shadow:0 0 30px rgba(124,196,255,.25);text-decoration:none}
+.contact .alt{margin-top:22px;font:14px var(--mono);color:var(--dim)}
+.contact .alt a{margin:0 10px}
+footer{text-align:center;padding:30px;color:#56607a;font:12px var(--mono);border-top:1px solid var(--line)}
+footer kbd,.kbd{font:11px var(--mono);padding:1px 6px;border:1px solid #2a3350;border-radius:5px;color:var(--dim)}
+
+#termbtn{position:fixed;right:22px;bottom:22px;z-index:30;width:48px;height:48px;border-radius:14px;border:1px solid var(--line);background:rgba(11,15,26,.85);color:var(--ok);font:700 15px var(--mono);cursor:pointer;backdrop-filter:blur(8px)}
+#termbtn:hover{border-color:var(--ok)}
+#term{position:fixed;right:22px;bottom:82px;z-index:30;width:min(560px,calc(100vw - 44px));height:340px;display:none;flex-direction:column;border-radius:14px;overflow:hidden;
+  border:1px solid #26304a;background:rgba(5,7,13,.94);backdrop-filter:blur(10px);box-shadow:0 30px 80px rgba(0,0,0,.6);font:13px/1.55 var(--mono)}
+#term.open{display:flex}
+#term .bar{padding:8px 12px;background:#0e1322;color:var(--dim);font-size:11px;display:flex;gap:6px;align-items:center}
+#term .bar i{width:10px;height:10px;border-radius:50%;background:#ff5f57}#term .bar i+i{background:#febc2e}#term .bar i+i+i{background:#28c840}
+#term .bar span{margin-left:8px}
+#out{flex:1;overflow:auto;padding:12px 14px;white-space:pre-wrap;color:#cfd6e6}
+#out .p{color:var(--ok)}#out .e{color:#ff7a7a}#out .h{color:var(--accent)}
+#term form{display:flex;padding:0 14px 12px;color:var(--ok)}
+#term input{flex:1;background:none;border:0;outline:0;color:#fff;font:inherit;margin-left:8px}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}.job{opacity:1;transform:none}}
+</style>
+</head>
+<body>
+
+<nav id="nav">
+  <a class="me" href="#hero" style="color:#fff">Dzmitry Dulko</a>
+  <div class="links"><a href="#about">About</a><a href="#journey">Journey</a><a href="#rays">Rays</a><a href="#contact">Contact</a></div>
+</nav>
+
+<header id="hero">
+  <canvas id="gl"></canvas>
+  <div id="labels"></div>
+  <div class="intro">
+    <div class="hi">// hello, world</div>
+    <h1>Dzmitry<br>Dulko</h1>
+    <div class="role"><b>Staff Software Engineer</b> · tech lead · software architect<br>Austin, TX</div>
+    <div class="typed" id="typed"></div>
+  </div>
+  <div class="panel" id="panel">
+    <h4>Live ray tracer <span id="fps">— fps</span></h4>
+    <label>Bounces <b id="bv">4</b></label>
+    <input type="range" id="bounces" min="1" max="6" value="4">
+    <label>Resolution <b id="qv">75%</b></label>
+    <input type="range" id="quality" min="25" max="100" step="25" value="75">
+    <div class="row">
+      <button id="pause">⏸ pause</button>
+      <button id="soft" class="on">soft shadows</button>
+    </div>
+    <p>Every pixel is ray traced on your GPU, in real time. A callback to my thesis: <em>“Optimization of ray tracing algorithm for photorealistic rendering”</em>.</p>
+    <p>Drag to orbit · click a sphere to jump to that chapter.</p>
+  </div>
+  <div class="hint">scroll<i></i></div>
+</header>
+
+<section id="about">
+  <div class="kicker">01 · About</div>
+  <h2>I build systems that scale —<br>from pixels to millions of users.</h2>
+  <p class="lead">I'm an experienced software engineer, tech lead and software architect. I've designed and implemented a variety of <b>highly scalable, reliable and efficient</b> software systems: rendering engines, search infrastructure, map products, microservice control planes, social products used by millions, and today — a high-performance <b>simulation platform at Zoox</b>.</p>
+  <div class="stats" id="stats">
+    <div class="stat"><div class="n" data-to="20" data-suf="+">0</div><div class="d">years shipping software, Minsk → Austin</div></div>
+    <div class="stat"><div class="n" data-to="100" data-suf="M">0</div><div class="d">daily active users reached by a rollout system I built</div></div>
+    <div class="stat"><div class="n" data-to="2" data-suf="M">0</div><div class="d">monthly actives in 6 months for a product I tech-led</div></div>
+    <div class="stat"><div class="n" data-to="100" data-suf="K">0</div><div class="d">neighborhood communities launched</div></div>
+    <div class="stat"><div class="n" data-to="50" data-suf="+">0</div><div class="d">teams using an experimentation system I set up</div></div>
+    <div class="stat"><div class="n" data-to="3" data-suf="×">0</div><div class="d">storage reduction from an image-crawler GC service</div></div>
+  </div>
+</section>
+
+<section id="journey">
+  <div class="kicker">02 · Journey</div>
+  <h2>Six stops, one through-line.</h2>
+  <p class="lead">Graphics → search → maps → infrastructure → social at scale → autonomous-vehicle simulation. Click a card to expand, or filter by skill.</p>
+  <div class="filters" id="filters"><span class="t">filter:</span></div>
+  <div class="timeline" id="timeline"><div class="rail"><i id="railfill"></i></div></div>
+</section>
+
+<section id="rays">
+  <div class="kicker">03 · Where it started</div>
+  <h2>Tracing rays since 2007.</h2>
+  <div class="thesis">
+    <div>
+      <p class="lead">I earned my <b>Master's in Computer Science with honors</b> from Belarusian State University (Faculty of Applied Mathematics and Computer Science, Sub-faculty of Discrete Mathematics and Algorithms).</p>
+      <p class="lead" style="margin-top:14px">My degree work was <b>optimizing ray tracing for photorealistic rendering</b>. The scene at the top of this page is a tiny tribute: a few dozen lines of GLSL tracing primary, shadow and reflection rays for every pixel, every frame.</p>
+    </div>
+<pre><span class="c">// the heart of the hero scene</span>
+<span class="k">float</span> <span class="f">hitSphere</span>(vec3 o, vec3 d, vec4 s) {
+  vec3  oc = o - s.xyz;
+  <span class="k">float</span> b  = dot(oc, d);
+  <span class="k">float</span> h  = b*b - dot(oc, oc) + s.w*s.w;
+  <span class="k">if</span> (h &lt; 0.0) <span class="k">return</span> -1.0;
+  <span class="k">return</span> -b - sqrt(h);
+}
+
+<span class="k">for</span> (<span class="k">int</span> i = 0; i &lt; MAX_BOUNCES; i++) {
+  hit = <span class="f">trace</span>(ro, rd);
+  color += throughput * <span class="f">shade</span>(hit);
+  throughput *= hit.reflectance;
+  rd = <span class="f">reflect</span>(rd, hit.normal);
+}</pre>
+  </div>
+</section>
+
+<section id="contact" class="contact">
+  <div class="kicker">04 · Contact</div>
+  <h2>Let's build something that scales.</h2>
+  <a class="big" href="mailto:dmitry.dulko@gmail.com">dmitry.dulko@gmail.com</a>
+  <div class="alt"><a href="https://www.linkedin.com/in/dmitry-dulko/" target="_blank" rel="noopener">LinkedIn ↗</a><a href="https://github.com/DzmitryDulko" target="_blank" rel="noopener">GitHub ↗</a></div>
+</section>
+
+<footer>© <span id="yr"></span> Dzmitry Dulko · hand-written HTML + GLSL · press <kbd>`</kbd> for a terminal</footer>
+
+<button id="termbtn" title="Open terminal (`)">&gt;_</button>
+<div id="term">
+  <div class="bar"><i></i><i></i><i></i><span>guest@dulko — zsh</span></div>
+  <div id="out"></div>
+  <form id="tf"><span>❯</span><input id="tin" autocomplete="off" spellcheck="false" aria-label="terminal input"></form>
+</div>
+
+<script>
+const JOBS=[
+ {id:'credo',company:'Credo Dialogue',title:'Software Engineer',when:'2006 — 2011',where:'Minsk, Belarus',years:5,color:[1,.62,.22],
+  sum:'Hardware-optimized rendering of large amounts of data for CAD products.',
+  projects:[
+   {name:'Rendering Engine',pts:['Designed and implemented parts of the rendering engine: <b>OpenGL / DirectX / GDI</b> implementations.','Integrated the engine into the portfolio of Credo CAD products.']},
+   {name:'3D Visualization',pts:['Implemented 3D visualization for <b>Credo Roads</b>, letting users explore designed objects in 3D — including a virtual ride or free flight.']}],
+  skills:['C++','Boost','OpenGL/DirectX','Multithreading','SVN']},
+ {id:'yandex',company:'Yandex',title:'Senior Software Engineer',when:'Jun 2011 — Nov 2011',where:'Moscow, Russia',years:.5,color:[1,.25,.2],
+  sum:'Infrastructure for image search.',
+  projects:[{name:'Image Search',pts:['Implemented a garbage-collector service for the image crawler which <b>reduced storage needs 3×</b>.']}],
+  skills:['C++','Search Infra']},
+ {id:'microsoft',company:'Microsoft',title:'Senior Software Engineer',when:'2011 — 2016',where:'Bing Maps',years:5,color:[.1,.78,.72],
+  sum:'Local search and map experiences for Bing Maps.',
+  projects:[
+   {name:'Search Along the Route',pts:['Led the team to implement and launch searching for businesses along your travel route in Bing Maps.','The launch was a huge success — and <b>Google shipped the same feature 3 months later</b>.']},
+   {name:'Local Search',pts:['Built and supported data ingestion / normalization / conflation pipelines for local data from multiple sources.','Improved query understanding and relevance for multiple languages and markets: location and address extraction, intent understanding.']}],
+  skills:['C++','C#','Data pipelines','Distributed computing','Machine Learning','GeoSpatial']},
+ {id:'palantir',company:'Palantir',title:'Senior Software Engineer',when:'2016 — 2017',where:'',years:1,color:[.86,.86,.92],
+  sum:'Microservice infrastructure, auth and collaborative reporting.',
+  projects:[
+   {name:'Microservices Control Plane',pts:['Designed and implemented the <b>discovery service and health monitoring</b> system, used by thousands of systems deployed for production clients.']},
+   {name:'Auth Service',pts:['SSO experience and authorization controls: designed a typeahead API for user names and group permission control.']},
+   {name:'Collaborative Reporting',pts:['Real-time charts and reports; implemented exporting to other formats (PDF, PPT).']}],
+  skills:['Go','JavaScript','React','Docker','Java','Microservices','Git']},
+ {id:'meta',company:'Meta',title:'Staff Software Engineer',when:'2017 — 2023',where:'Facebook',years:6,color:[.3,.48,1],
+  sum:'Tech lead for local, community and events products used by millions.',
+  projects:[
+   {name:'Local & Neighborhoods',pts:['<b>Tech lead</b>: built the MVP, found product–market fit and grew it — <b>100K neighborhood communities and 2M MAU</b> in the first 6 months.','Designed the data model plus privacy and integrity systems, enabling launch and scale with proper content moderation and privacy controls.']},
+   {name:'Community Messaging',pts:['Built and executed the rollout system that gradually enabled chat for <b>20M groups and 100M DAU</b>.','Set up an experimentation system used by <b>50+ projects and teams</b>.','Designed user chat suggestions, resulting in <b>10K+ chats created daily</b>.']},
+   {name:'Facebook Events',pts:['Improved the invite flow (pagination, ranking) and the Events main page, boosting discovery, engagement and attendance.','Operationalized a metric predicting <b>real-life event attendance</b> to prioritize work with real-world impact.']}],
+  skills:['PHP','Hack','Mercurial','SQL','Presto','A/B testing','Distributed computing','Data pipelines','GraphQL']},
+ {id:'zoox',company:'Zoox',title:'Staff Software Engineer',when:'2023 — now',where:'Austin, TX',years:3,color:[.55,1,.35],
+  sum:'Leading a high-performance simulation platform orchestrating hybrid workloads at scale.',
+  projects:[{name:'Simulation Platform',pts:['Ensuring reliability, efficiency and scalability while running <b>millions of simulations</b>.','Implemented robust observability and metrics to monitor and optimize system performance.']}],
+  skills:['Ray','Bazel','Python','OpenTelemetry','AWS']}
+];
+const hex=c=>'#'+c.map(v=>Math.round(v*255).toString(16).padStart(2,'0')).join('');
+document.getElementById('yr').textContent=new Date().getFullYear();
+
+const tl=document.getElementById('timeline');
+JOBS.forEach(j=>{
+  const el=document.createElement('article');
+  el.className='job';el.id='job-'+j.id;el.style.setProperty('--c',hex(j.color));el.dataset.skills=j.skills.join('|');
+  el.innerHTML=`<div class="top"><h3>${j.title} · <span>${j.company}</span></h3><div class="when">${j.when}${j.where?' · '+j.where:''}</div></div>
+   <p class="sum">${j.sum}</p>
+   <div class="more"><div>${j.projects.map(p=>`<div class="proj"><h5>${p.name}</h5><ul>${p.pts.map(x=>`<li>${x}</li>`).join('')}</ul></div>`).join('')}</div></div>
+   <div class="chips">${j.skills.map(s=>`<span class="chip" data-s="${s}">${s}</span>`).join('')}</div>
+   <div class="tog"><span class="a">▸</span> <span class="tt">details</span></div>`;
+  el.addEventListener('click',e=>{
+    const c=e.target.closest('.chip');
+    if(c){e.stopPropagation();setFilter(c.dataset.s);return}
+    el.classList.toggle('open');el.querySelector('.tt').textContent=el.classList.contains('open')?'collapse':'details';
+  });
+  tl.appendChild(el);
+});
+
+const allSkills=[...new Set(JOBS.flatMap(j=>j.skills))];
+const fl=document.getElementById('filters');
+allSkills.forEach(s=>{const c=document.createElement('span');c.className='chip';c.textContent=s;c.dataset.s=s;c.onclick=()=>setFilter(s);fl.appendChild(c)});
+const clr=document.createElement('span');clr.className='chip';clr.id='clear';clr.textContent='✕ clear';clr.onclick=()=>setFilter(null);fl.appendChild(clr);
+let curFilter=null;
+function setFilter(s){
+  curFilter=curFilter===s?null:s;
+  document.querySelectorAll('#filters .chip[data-s]').forEach(c=>c.classList.toggle('on',c.dataset.s===curFilter));
+  document.querySelectorAll('.job').forEach(j=>{
+    const has=curFilter&&j.dataset.skills.split('|').includes(curFilter);
+    j.classList.toggle('dim',!!curFilter&&!has);
+    j.querySelectorAll('.chip').forEach(c=>c.classList.toggle('hit',c.dataset.s===curFilter));
+  });
+  clr.style.display=curFilter?'inline-block':'none';
+  if(curFilter)document.getElementById('journey').scrollIntoView({behavior:'smooth'});
+}
+
+const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('in');io.unobserve(e.target)}}),{threshold:.15});
+document.querySelectorAll('.job').forEach(j=>io.observe(j));
+
+const statIO=new IntersectionObserver(es=>es.forEach(e=>{
+  if(!e.isIntersecting)return;statIO.unobserve(e.target);
+  e.target.querySelectorAll('.n').forEach(n=>{
+    const to=+n.dataset.to,suf=n.dataset.suf,t0=performance.now();
+    const step=t=>{const k=Math.min(1,(t-t0)/1400),v=Math.round(to*(1-Math.pow(1-k,3)));n.textContent=v+suf;if(k<1)requestAnimationFrame(step)};
+    requestAnimationFrame(step);
+  });
+}),{threshold:.3});
+statIO.observe(document.getElementById('stats'));
+document.querySelectorAll('.stat').forEach(s=>s.addEventListener('pointermove',e=>{const r=s.getBoundingClientRect();s.style.setProperty('--mx',e.clientX-r.left+'px');s.style.setProperty('--my',e.clientY-r.top+'px')}));
+
+const nav=document.getElementById('nav'),rail=document.getElementById('railfill');
+addEventListener('scroll',()=>{
+  nav.classList.toggle('show',scrollY>innerHeight*.7);
+  const r=tl.getBoundingClientRect(),p=Math.min(1,Math.max(0,(innerHeight*.6-r.top)/r.height));
+  rail.style.setProperty('--p',p*100+'%');rail.style.height=p*100+'%';
+},{passive:true});
+
+const phrases=['designing highly scalable systems','running millions of simulations','shipping to 100M daily users','tracing rays since 2007','ex-Meta · ex-Palantir · ex-Microsoft · ex-Yandex'];
+(function type(){const el=document.getElementById('typed');let i=0,j=0,del=false;
+  (function tick(){const s=phrases[i];el.textContent=s.slice(0,j);
+    if(!del&&j<s.length){j++;setTimeout(tick,45)}else if(!del){del=true;setTimeout(tick,1600)}
+    else if(j>0){j--;setTimeout(tick,22)}else{del=false;i=(i+1)%phrases.length;setTimeout(tick,300)}})();
+})();
+</script>
+
+<script>
+(()=>{
+const N=7;
+const canvas=document.getElementById('gl'),gl=canvas.getContext('webgl',{antialias:false,powerPreference:'high-performance'});
+const panel=document.getElementById('panel');
+if(!gl){panel.style.display='none';return}
+
+const FS=`precision highp float;
+uniform vec2 R;uniform vec3 ro,cf,cr,cu,L;uniform vec4 S[${N}];uniform vec3 C[${N}];uniform float M[${N}];
+uniform int B;uniform float H,SOFT;
+float iS(vec3 o,vec3 d,vec4 s){vec3 oc=o-s.xyz;float b=dot(oc,d);float h=b*b-dot(oc,oc)+s.w*s.w;if(h<0.)return -1.;h=sqrt(h);float t=-b-h;if(t<1e-3)t=-b+h;return t<1e-3?-1.:t;}
+float sSh(vec3 o,vec3 d,vec4 s,float dl){vec3 oc=o-s.xyz;float b=dot(oc,d);float c=dot(oc,oc)-s.w*s.w;float h=b*b-c;
+  float t=-b-sqrt(max(h,0.));if(t<0.||t>dl)return 1.;
+  if(SOFT<.5)return h>0.?0.:1.;
+  float dd=sqrt(max(0.,s.w*s.w-h))-s.w;return smoothstep(0.,1.,2.5*6.*dd/t);}
+vec3 sky(vec3 d){vec3 c=mix(vec3(.004,.006,.014),vec3(.03,.04,.09),pow(clamp(d.y*.5+.6,0.,1.),1.5));
+  vec3 ld=normalize(L);c+=vec3(1.,.85,.6)*pow(max(dot(d,ld),0.),180.)*1.5;
+  c+=vec3(.45,.3,.9)*.05*exp(-abs(d.y)*6.);return c;}
+void main(){
+  vec2 uv=(gl_FragCoord.xy-.5*R)/R.y;
+  vec3 d=normalize(uv.x*cr+uv.y*cu+1.6*cf),o=ro,col=vec3(0),att=vec3(1);
+  for(int b=0;b<6;b++){
+    if(b>=B)break;
+    float tm=1e9,rf=0.,id=-2.;vec3 n=vec3(0),alb=vec3(0);
+    for(int i=0;i<${N};i++){float t=iS(o,d,S[i]);if(t>0.&&t<tm){tm=t;n=normalize(o+d*t-S[i].xyz);alb=C[i];rf=M[i];id=float(i);}}
+    if(d.y<0.){float t=-o.y/d.y;if(t<tm){tm=t;n=vec3(0,1,0);vec3 p=o+d*t;
+      float ch=mod(floor(p.x*.8)+floor(p.z*.8),2.);
+      vec2 g=abs(fract(p.xz*.8)-.5);float ln=smoothstep(.49,.5,max(g.x,g.y));
+      alb=mix(vec3(.02,.025,.04),vec3(.06,.07,.11),ch)+vec3(.25,.45,.8)*ln*.5;rf=.22;id=-1.;}}
+    if(id<-1.5){col+=att*sky(d);break;}
+    vec3 p=o+d*tm,ld=L-p;float dl=length(ld);ld/=dl;
+    float sh=1.,occ=1.;
+    for(int i=0;i<${N};i++){sh*=sSh(p+n*2e-3,ld,S[i],dl);
+      vec3 di=S[i].xyz-p;float l=length(di);if(l>S[i].w+1e-2)occ*=1.-clamp(dot(n,di/l),0.,1.)*S[i].w*S[i].w/(l*l);}
+    float df=max(dot(n,ld),0.),sp=pow(max(dot(n,normalize(ld-d)),0.),80.);
+    vec3 c=alb*(vec3(.03,.035,.06)*occ+df*sh*vec3(1.,.93,.82)*1.15)+sp*sh*.8;
+    if(abs(id-H)<.1)c+=alb*.35+vec3(.04);
+    if(id<-.5){float fg=1.-exp(-.004*tm*tm);c=mix(c,sky(d),fg);}
+    float fr=clamp(rf+(1.-rf)*.6*pow(1.-max(dot(n,-d),0.),5.),0.,1.);
+    col+=att*c*(1.-fr);
+    att*=fr*(id<-.5?vec3(1):mix(vec3(1),alb,.4));
+    o=p+n*2e-3;d=reflect(d,n);
+  }
+  col=1.-exp(-col*1.25);
+  col=pow(col,vec3(.4545));
+  vec2 q=gl_FragCoord.xy/R;col*=.55+.45*pow(16.*q.x*q.y*(1.-q.x)*(1.-q.y),.2);
+  gl_FragColor=vec4(col,1);
+}`;
+const VS='attribute vec2 p;void main(){gl_Position=vec4(p,0,1);}';
+function sh(t,s){const o=gl.createShader(t);gl.shaderSource(o,s);gl.compileShader(o);if(!gl.getShaderParameter(o,gl.COMPILE_STATUS))throw gl.getShaderInfoLog(o);return o}
+const pr=gl.createProgram();
+try{gl.attachShader(pr,sh(gl.VERTEX_SHADER,VS));gl.attachShader(pr,sh(gl.FRAGMENT_SHADER,FS));}catch(e){console.error(e);panel.style.display='none';return}
+gl.linkProgram(pr);gl.useProgram(pr);
+gl.bindBuffer(gl.ARRAY_BUFFER,gl.createBuffer());
+gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([-1,-1,3,-1,-1,3]),gl.STATIC_DRAW);
+gl.enableVertexAttribArray(0);gl.vertexAttribPointer(0,2,gl.FLOAT,false,0,0);
+const U={};['R','ro','cf','cr','cu','L','S','C','M','B','H','SOFT'].forEach(k=>U[k]=gl.getUniformLocation(pr,k));
+
+const items=[...JOBS.map(j=>({id:j.id,name:j.company.split(' ')[0],sub:j.when.match(/\d{4}/)[0],color:j.color,r:.38+.17*Math.sqrt(j.years),m:j.id==='zoox'?.55:j.id==='palantir'?.45:.18})),
+  {id:'about',name:'Me',sub:'',color:[.92,.93,.97],r:1.05,m:.9}];
+const C=new Float32Array(N*3),Mt=new Float32Array(N),S=new Float32Array(N*4);
+items.forEach((it,i)=>{C.set(it.color,i*3);Mt[i]=it.m});
+gl.uniform3fv(U.C,C);gl.uniform1fv(U.M,Mt);
+
+const labels=document.getElementById('labels');
+items.forEach(it=>{const l=document.createElement('div');l.className='lbl';l.style.setProperty('--c',hex(it.color));l.innerHTML=it.name+(it.sub?`<small>${it.sub}</small>`:'');labels.appendChild(l);it.el=l});
+
+const st={yaw:.5,pitch:.28,dist:13.5,bounces:4,q:.75,paused:matchMedia('(prefers-reduced-motion:reduce)').matches,soft:1,hover:-1,t:0};
+const tgt=[0,.8,0];let cam={};
+const norm=v=>{const l=Math.hypot(...v);return v.map(x=>x/l)},cross=(a,b)=>[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]],dot=(a,b)=>a[0]*b[0]+a[1]*b[1]+a[2]*b[2];
+function updCam(){const cp=Math.cos(st.pitch);const ro=[tgt[0]+st.dist*cp*Math.sin(st.yaw),tgt[1]+st.dist*Math.sin(st.pitch),tgt[2]+st.dist*cp*Math.cos(st.yaw)];
+  const cf=norm(tgt.map((v,i)=>v-ro[i])),cr=norm(cross(cf,[0,1,0])),cu=cross(cr,cf);cam={ro,cf,cr,cu}}
+function updScene(t){
+  items.forEach((it,i)=>{let x=0,z=0,y=it.r;
+    if(i<N-1){const a=i/(N-1)*Math.PI*2+t*.08;const rr=3.9;x=Math.cos(a)*rr;z=Math.sin(a)*rr;y=it.r+.25+.25*Math.sin(t*1.3+i*1.7)}
+    else y=it.r+.05*Math.sin(t*.8);
+    it.p=[x,y,z];S.set([x,y,z,it.r],i*4)});
+}
+function pick(mx,my){const w=canvas.clientWidth,h=canvas.clientHeight;const u=(mx-w/2)/h,v=(h/2-my)/h;
+  const d=norm([0,1,2].map(k=>u*cam.cr[k]+v*cam.cu[k]+1.6*cam.cf[k]));let best=-1,bt=1e9;
+  items.forEach((it,i)=>{const oc=cam.ro.map((x,k)=>x-it.p[k]);const b=dot(oc,d),h2=b*b-dot(oc,oc)+it.r*it.r;if(h2<0)return;const t=-b-Math.sqrt(h2);if(t>0&&t<bt){bt=t;best=i}});
+  return best}
+
+function resize(){const s=st.q*Math.min(devicePixelRatio||1,1.5);canvas.width=Math.max(1,canvas.clientWidth*s|0);canvas.height=Math.max(1,canvas.clientHeight*s|0);gl.viewport(0,0,canvas.width,canvas.height)}
+addEventListener('resize',resize);resize();
+
+let drag=null,moved=0,last=performance.now(),idle=0,frames=0,fpsT=last,visible=true;
+canvas.addEventListener('pointerdown',e=>{drag={x:e.clientX,y:e.clientY};moved=0;canvas.setPointerCapture(e.pointerId);canvas.classList.add('drag')});
+canvas.addEventListener('pointermove',e=>{
+  if(drag){const dx=e.clientX-drag.x,dy=e.clientY-drag.y;moved+=Math.abs(dx)+Math.abs(dy);st.yaw-=dx*.006;st.pitch=Math.min(1.25,Math.max(.06,st.pitch+dy*.004));drag={x:e.clientX,y:e.clientY};idle=0}
+  else{const r=canvas.getBoundingClientRect();st.hover=pick(e.clientX-r.left,e.clientY-r.top);canvas.classList.toggle('hover',st.hover>=0)}
+});
+canvas.addEventListener('pointerup',e=>{canvas.classList.remove('drag');drag=null;
+  if(moved<6){const r=canvas.getBoundingClientRect();const i=pick(e.clientX-r.left,e.clientY-r.top);
+    if(i>=0){const it=items[i];const el=document.getElementById(it.id==='about'?'about':'job-'+it.id);
+      if(it.id!=='about'&&!el.classList.contains('open'))el.click();el.scrollIntoView({behavior:'smooth',block:'center'})}}});
+canvas.addEventListener('pointerleave',()=>{st.hover=-1});
+
+const $=id=>document.getElementById(id);
+$('bounces').oninput=e=>{st.bounces=+e.target.value;$('bv').textContent=st.bounces};
+$('quality').oninput=e=>{st.q=e.target.value/100;$('qv').textContent=e.target.value+'%';resize()};
+$('pause').onclick=e=>{st.paused=!st.paused;e.target.textContent=st.paused?'▶ play':'⏸ pause';e.target.classList.toggle('on',st.paused)};
+$('soft').onclick=e=>{st.soft^=1;e.target.classList.toggle('on',!!st.soft)};
+window.__rt={set bounces(n){n=Math.max(1,Math.min(6,n|0));st.bounces=n;$('bounces').value=n;$('bv').textContent=n},get bounces(){return st.bounces}};
+new IntersectionObserver(es=>{visible=es[0].isIntersecting}).observe(canvas);
+
+function frame(now){
+  requestAnimationFrame(frame);
+  const dt=Math.min(.05,(now-last)/1000);last=now;
+  if(!visible)return;
+  if(!st.paused){st.t+=dt;idle+=dt;if(!drag&&idle>2)st.yaw+=dt*.05}
+  updCam();updScene(st.t);
+  const t=st.t,L=[Math.cos(t*.2)*6,7,Math.sin(t*.2)*6+2];
+  gl.uniform2f(U.R,canvas.width,canvas.height);gl.uniform3fv(U.ro,cam.ro);gl.uniform3fv(U.cf,cam.cf);gl.uniform3fv(U.cr,cam.cr);gl.uniform3fv(U.cu,cam.cu);
+  gl.uniform3fv(U.L,L);gl.uniform4fv(U.S,S);gl.uniform1i(U.B,st.bounces);gl.uniform1f(U.H,st.hover);gl.uniform1f(U.SOFT,st.soft);
+  gl.drawArrays(gl.TRIANGLES,0,3);
+  const w=canvas.clientWidth,h=canvas.clientHeight;
+  items.forEach((it,i)=>{const v=[0,1,2].map(k=>it.p[k]+(k===1?it.r+.3:0)-cam.ro[k]);const z=dot(v,cam.cf);
+    if(z<.1){it.el.style.opacity=0;return}
+    const x=w/2+dot(v,cam.cr)/z*1.6*h,y=h/2-dot(v,cam.cu)/z*1.6*h;
+    it.el.style.left=x+'px';it.el.style.top=y+'px';it.el.style.opacity=Math.max(.25,Math.min(1,1.6-z/14));it.el.classList.toggle('on',i===st.hover)});
+  frames++;if(now-fpsT>500){$('fps').textContent=Math.round(frames*1000/(now-fpsT))+' fps';frames=0;fpsT=now}
+}
+requestAnimationFrame(frame);
+})();
+</script>
+
+<script>
+(()=>{
+const term=document.getElementById('term'),out=document.getElementById('out'),inp=document.getElementById('tin');
+const hist=[];let hi=0;
+const esc=s=>s.replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));
+const strip=s=>s.replace(/<[^>]+>/g,'');
+function print(s,cls){const d=document.createElement('div');if(cls)d.className=cls;d.innerHTML=s;out.appendChild(d);out.scrollTop=out.scrollHeight}
+const ids=JOBS.map(j=>j.id);
+const CMDS={
+  help:()=>`<span class="h">commands</span>
+  whoami        who is this guy
+  ls            list career stops
+  cat &lt;stop&gt;    details, e.g. <span class="h">cat zoox</span>
+  skills        everything in the toolbox
+  grep &lt;skill&gt;  where a skill was used
+  rays &lt;1-6&gt;    set ray-tracer bounces
+  contact       get in touch
+  open &lt;where&gt;  linkedin | github | email
+  clear / exit`,
+  whoami:()=>'Dzmitry Dulko — Staff Software Engineer @ Zoox, Austin TX.\nTech lead & software architect. Highly scalable, reliable, efficient systems.\nMS in Computer Science (honors), Belarusian State University.',
+  ls:()=>JOBS.map(j=>`<span class="h">${j.id.padEnd(10)}</span>${j.when.padEnd(20)}${j.company}`).join('\n'),
+  cat:a=>{const j=JOBS.find(x=>x.id===(a||'').toLowerCase());if(!j)return `<span class="e">cat: ${esc(a||'')}: no such stop. try: ${ids.join(', ')}</span>`;
+    return `<span class="h">${j.title} @ ${j.company}</span>  (${j.when})\n${j.sum}\n`+j.projects.map(p=>`\n# ${p.name}\n`+p.pts.map(x=>'  - '+strip(x)).join('\n')).join('\n')+`\n\nskills: ${j.skills.join(', ')}`},
+  skills:()=>[...new Set(JOBS.flatMap(j=>j.skills))].join(' · '),
+  grep:a=>{if(!a)return '<span class="e">usage: grep &lt;skill&gt;</span>';const r=JOBS.filter(j=>j.skills.some(s=>s.toLowerCase().includes(a.toLowerCase())));return r.length?r.map(j=>`${j.company}: ${j.skills.filter(s=>s.toLowerCase().includes(a.toLowerCase())).join(', ')}`).join('\n'):'(no matches)'},
+  rays:a=>{if(!window.__rt)return '<span class="e">ray tracer unavailable (no WebGL)</span>';if(a)window.__rt.bounces=+a;return `bounces = ${window.__rt.bounces}`},
+  contact:()=>'email     <a href="mailto:dmitry.dulko@gmail.com">dmitry.dulko@gmail.com</a>\nlinkedin  <a href="https://www.linkedin.com/in/dmitry-dulko/" target="_blank">linkedin.com/in/dmitry-dulko</a>',
+  open:a=>{const u={linkedin:'https://www.linkedin.com/in/dmitry-dulko/',github:'https://github.com/DzmitryDulko',email:'mailto:dmitry.dulko@gmail.com'}[a];if(!u)return '<span class="e">open: linkedin | github | email</span>';window.open(u,'_blank');return 'opening '+a+'…'},
+  clear:()=>{out.innerHTML='';return ''},
+  exit:()=>{toggle(false);return ''},
+  sudo:()=>'<span class="e">nice try. this incident will be reported to /dev/null</span>',
+  bazel:a=>a&&a.startsWith('build')?'INFO: Build completed successfully, 1 total action (fully cached) 🟢':'usage: bazel build //...',
+  ray:()=>'did you mean: <span class="h">rays</span>? (or: the distributed one — I use that at work too)',
+};
+function run(line){
+  print(`<span class="p">❯</span> ${esc(line)}`);
+  const [c,...rest]=line.trim().split(/\s+/);if(!c)return;
+  const f=CMDS[c.toLowerCase()];const r=f?f(rest.join(' ')):`<span class="e">zsh: command not found: ${esc(c)}</span> — try <span class="h">help</span>`;
+  if(r)print(r);
+}
+function toggle(on){on=on??!term.classList.contains('open');term.classList.toggle('open',on);if(on){if(!out.childElementCount)print('Welcome! Type <span class="h">help</span> to get started.');inp.focus()}}
+document.getElementById('termbtn').onclick=()=>toggle();
+document.getElementById('tf').onsubmit=e=>{e.preventDefault();const v=inp.value;if(v.trim()){hist.push(v);hi=hist.length}run(v);inp.value=''};
+inp.addEventListener('keydown',e=>{
+  if(e.key==='ArrowUp'&&hi>0){inp.value=hist[--hi];e.preventDefault()}
+  else if(e.key==='ArrowDown'){hi=Math.min(hist.length,hi+1);inp.value=hist[hi]||''}
+  else if(e.key==='Tab'){e.preventDefault();const [c,a]=inp.value.split(' ');
+    const pool=a!==undefined?(c==='cat'?ids:c==='open'?['linkedin','github','email']:[]):Object.keys(CMDS);
+    const k=(a!==undefined?a:c)||'';const m=pool.filter(x=>x.startsWith(k));if(m.length===1)inp.value=a!==undefined?c+' '+m[0]:m[0]+' ';else if(m.length)print(m.join('  '))}
+  else if(e.key==='Escape')toggle(false);
+});
+addEventListener('keydown',e=>{if(e.key==='`'&&document.activeElement!==inp){e.preventDefault();toggle()}});
+})();
+</script>
+</body>
+</html>
